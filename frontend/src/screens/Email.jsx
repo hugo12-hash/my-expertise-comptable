@@ -1,15 +1,12 @@
-import React, { useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from "react";
 import { theme } from "../lib/theme";
-import AnimatedBackground from "../components/AnimatedBackground";
-import { navBtn, smallBtn, primaryBtn } from "../components/ui";
+import FileDrop from "../components/FileDrop";
+import ModuleShell from "../components/ModuleShell";
+import { smallBtn, primaryBtn } from "../components/ui";
 import { genererEmailFiscal } from "../lib/api";
 
 export default function Email() {
-  const navigate = useNavigate();
-  const fileRef = useRef(null);
   const [file, setFile] = useState(null);
-  const [dragOver, setDragOver] = useState(false);
   const [factureJointe, setFactureJointe] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -70,59 +67,16 @@ export default function Email() {
       : Math.abs(n).toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
   return (
-    <div style={{ minHeight: "100vh", background: theme.bg, fontFamily: theme.font, color: theme.text }}>
-      <AnimatedBackground />
-      <div style={{ position: "relative", zIndex: 1, maxWidth: 880, margin: "0 auto", padding: "40px 28px 80px" }}>
-        {/* Nav */}
-        <div style={{ display: "flex", gap: 14, marginBottom: 36 }}>
-          <button onClick={() => navigate("/")} style={navBtn()}>← Accueil</button>
-          {(file || result) && <button onClick={reset} style={navBtn()}>↻ Réinitialiser</button>}
-        </div>
-
-        {/* Title */}
-        <div style={{ marginBottom: 32 }}>
-          <div style={{ fontSize: 11.5, letterSpacing: "2px", textTransform: "uppercase", color: theme.accent, marginBottom: 12, fontWeight: 600 }}>
-            Module · Email fiscal
-          </div>
-          <h1 style={{ fontSize: 30, fontWeight: 700, letterSpacing: "-1px", margin: 0 }}>
-            Génération du message client
-          </h1>
-          <p style={{ color: theme.textMuted, fontSize: 15, marginTop: 12, lineHeight: 1.55 }}>
-            Déposez la déclaration fiscale du client. Le message est généré automatiquement
-            selon le solde (remboursement, reste à payer…), prêt à copier-coller dans Outlook.
-          </p>
-        </div>
-
-        {/* Drop zone */}
-        <div
-          onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-          onDragLeave={() => setDragOver(false)}
-          onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFile(e.dataTransfer.files[0]); }}
-          onClick={() => fileRef.current?.click()}
-          style={{
-            border: `1.5px dashed ${dragOver ? theme.accent : "rgba(255,255,255,0.15)"}`,
-            borderRadius: 16,
-            padding: "40px 24px",
-            textAlign: "center",
-            cursor: "pointer",
-            background: dragOver ? "rgba(255,182,39,0.06)" : "rgba(255,255,255,0.05)",
-            backdropFilter: theme.glassBlur,
-            WebkitBackdropFilter: theme.glassBlur,
-            transition: "all 0.2s",
-          }}
-        >
-          <input ref={fileRef} type="file" accept=".pdf,application/pdf" hidden onChange={(e) => pickFile(e.target.files[0])} />
-          <div style={{ fontSize: 28, marginBottom: 10 }}>⬆</div>
-          <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>
-            {file ? file.name : "Glissez la déclaration PDF ici"}
-          </div>
-          <div style={{ fontSize: 13, color: theme.textDim }}>
-            {file ? `${(file.size / 1024).toFixed(1)} Ko · cliquez pour changer` : "ou cliquez pour parcourir"}
-          </div>
-        </div>
+    <ModuleShell
+      titre="Génération du message client"
+      intro="Déposez la déclaration fiscale du client. Le message est généré automatiquement selon le solde (remboursement, reste à payer…), prêt à copier-coller dans Outlook."
+      largeur={880}
+      onReset={(file || result) ? reset : null}
+    >
+        <FileDrop file={file} accept=".pdf,application/pdf" invite="Glissez la déclaration PDF ici" onFile={pickFile} />
 
         {error && (
-          <div style={{ marginTop: 18, padding: "12px 16px", borderRadius: 10, background: "rgba(255,107,107,0.1)", border: "1px solid rgba(255,107,107,0.3)", color: theme.red, fontSize: 14 }}>
+          <div style={{ marginTop: 18, padding: "12px 16px", borderRadius: theme.radius, background: theme.redSoft, border: `1px solid ${theme.red}`, color: theme.red, fontSize: 14 }}>
             {error}
           </div>
         )}
@@ -147,10 +101,10 @@ export default function Email() {
                 style={{
                   width: 19,
                   height: 19,
-                  borderRadius: 5,
-                  border: `1.5px solid ${factureJointe ? theme.accent : "rgba(255,255,255,0.22)"}`,
+                  borderRadius: theme.radius,
+                  border: `1.5px solid ${factureJointe ? theme.accent : theme.borderStrong}`,
                   background: factureJointe ? theme.accent : "transparent",
-                  color: "#1A1205",
+                  color: theme.ink,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -175,8 +129,8 @@ export default function Email() {
             <div
               style={{
                 padding: "14px 18px",
-                borderRadius: 12,
-                background: "rgba(255,255,255,0.05)",
+                borderRadius: theme.radius,
+                background: theme.surfaceSoft,
                 border: `1px solid ${theme.border}`,
                 fontSize: 13.5,
                 marginBottom: 20,
@@ -204,9 +158,9 @@ export default function Email() {
                 style={{
                   width: "100%",
                   padding: "11px 14px",
-                  borderRadius: 9,
+                  borderRadius: theme.radius,
                   border: `1px solid ${theme.border}`,
-                  background: "rgba(0,0,0,0.4)",
+                  background: theme.surface,
                   color: theme.text,
                   fontSize: 14,
                   outline: "none",
@@ -230,9 +184,9 @@ export default function Email() {
                   width: "100%",
                   minHeight: 340,
                   padding: "16px",
-                  borderRadius: 12,
+                  borderRadius: theme.radius,
                   border: `1px solid ${theme.border}`,
-                  background: "rgba(0,0,0,0.4)",
+                  background: theme.surface,
                   color: theme.text,
                   fontSize: 14,
                   fontFamily: theme.font,
@@ -248,20 +202,19 @@ export default function Email() {
               style={{
                 marginTop: 16,
                 padding: "12px 16px",
-                borderRadius: 10,
-                background: "rgba(255,182,39,0.06)",
-                border: "1px solid rgba(255,182,39,0.2)",
+                borderRadius: theme.radius,
+                background: theme.accentSoft,
+                border: `1px solid ${theme.accent}`,
                 fontSize: 13,
                 color: theme.textMuted,
                 lineHeight: 1.6,
               }}
             >
-              <strong style={{ color: theme.accent }}>Pensez à joindre dans Outlook :</strong> le rapport de calcul,
+              <strong style={{ color: theme.accentText }}>Pensez à joindre dans Outlook :</strong> le rapport de calcul,
               les CERFAS{factureJointe ? ", et la facture du cabinet" : ""}.
             </div>
           </div>
         )}
-      </div>
-    </div>
+    </ModuleShell>
   );
 }

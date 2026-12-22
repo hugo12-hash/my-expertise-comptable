@@ -10,13 +10,17 @@
 
 ## Conventions
 
-- **Couleurs** : via `frontend/src/lib/theme.js`.
-- **Écrans** : `<AnimatedBackground />` en fond, contenu en `position: relative; zIndex: 1`.
+- **Direction artistique** : fond #FAFAFA, vert #17BD73 pour les aplats et les très gros titres, #0A7A48 pour les
+  petits textes verts, boutons noirs, cartes blanches à angles de 2 px. Titres en Host Grotesk, mots forts de
+  l'accueil en Archivo élargi, texte en Inter (polices libres, servies par l'application).
+- **Couleurs** : via `frontend/src/lib/theme.js` et les variables en tête de `frontend/src/styles.css`.
+- **Écrans** : `<ModuleShell>` pour le cadre et `<FileDrop>` pour le dépôt de fichier.
 - **Composants partagés** : `frontend/src/components/ui.jsx`. Les compléter plutôt que recopier un style.
+- **Accueil** : montants inventés uniquement, jamais tirés d'un dossier client.
 - **Pas de stockage navigateur** (localStorage, sessionStorage).
 - **Backend** : la logique va dans `modules/`, la route reste mince. Une `ValueError` devient une erreur 400 lisible.
 - **Ajouter un module** : `modules/x.py`, `routes/x.py` (à inclure dans `main.py`), un appel dans `lib/api.js`,
-  un écran dans `screens/`, la route dans `main.jsx` et la carte dans `Home.jsx`.
+  un écran dans `screens/`, la route dans `main.jsx`, l'entrée dans `lib/modules.js` et sa vignette dans `Home.jsx`.
 
 ## Export ACD
 
@@ -36,6 +40,8 @@ Comptes `F...` = fournisseurs, `C...` = clients.
 - Règlements non lettrés : montant identique, puis même nom, puis montant presque identique. Pour un compte
   propre à un client, ils soldent ensuite la facture la plus ancienne.
 - Paiement partiel : reste réparti au prorata des taux, ligne colorée (`theme.partial`).
+- Ligne « éclatée » : deux taux à partir d'un seul HT saisi (`frontend/src/lib/tva.js`). Si la facture est payée en
+  partie, on saisit le HT d'origine et le reste dû suit au prorata.
 - Acomptes, trop-perçus et factures N-1 : taux choisi par l'utilisateur (20 % proposé pour les deux premiers).
 
 ## À valider

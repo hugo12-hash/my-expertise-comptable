@@ -1,33 +1,26 @@
-// Jetons de design partagés — thème sombre MY Expertise.
+// Jetons de design. Les classes de styles.css utilisent les mêmes valeurs.
 export const theme = {
-  // Fond : charbon légèrement bleuté (plus confortable que le noir pur).
-  bg: "#14161C",
-  bgDeep: "#0F1115",
-  // Surfaces "liquid glass" renforcées pour mieux détacher les cartes du fond.
-  surface: "rgba(255,255,255,0.055)",
-  surfaceHover: "rgba(255,255,255,0.085)",
-  surfaceStrong: "rgba(255,255,255,0.07)",
-  border: "rgba(255,255,255,0.10)",
-  borderStrong: "rgba(255,255,255,0.14)",
-  borderAccent: "rgba(255,182,39,0.45)",
-  text: "#F4F1EA",
-  textMuted: "#B4AFA6",
-  textDim: "#8B8780",
-  accent: "#FFB627",
-  accentLight: "#FFD460",
-  accentDeep: "#FF5420",
-  partial: "rgba(255,182,39,0.16)",
-  green: "#3DD68C",
-  red: "#FF6B6B",
-  font: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-  // Flou de verre réutilisable.
-  glassBlur: "blur(16px) saturate(140%)",
+  bg: "#FAFAFA",
+  surface: "#FFFFFF",
+  surfaceSoft: "#F3F3F3",
+  ink: "#151515",
+  onInk: "#FFFFFF",
+  border: "#E4E4E4",
+  borderStrong: "#C9C9C9",
+  text: "#151515",
+  textMuted: "#555555",
+  textDim: "#666666",
+  // accent : aplats, traits et très gros titres. accentText : petits textes (contraste).
+  accent: "#17BD73",
+  accentText: "#0A7A48",
+  accentSoft: "#E3F6EC",
+  warn: "#8A5A00",
+  warnSoft: "#FFF3D6",
+  red: "#C4321C",
+  redSoft: "#FDECEA",
+  overlay: "rgba(21,21,21,0.45)",
+  radius: 2,
+  shadow: "0 5px 6px rgba(24,39,75,0.08), 0 4px 10px rgba(24,39,75,0.06)",
+  font: "'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif",
+  fontTitle: "'Host Grotesk Variable', 'Inter Variable', system-ui, sans-serif",
 };
-
-// Dégradé de marque réutilisable.
-export const brandGradient =
-  "linear-gradient(135deg, #FFD460 0%, #FFB627 45%, #FF5420 100%)";
-
-// Halo ambre fixe pour le fond des écrans modules (option A).
-export const moduleBackdrop =
-  "radial-gradient(620px circle at 82% 2%, rgba(255,182,39,0.15), rgba(255,182,39,0.05) 42%, transparent 68%)";

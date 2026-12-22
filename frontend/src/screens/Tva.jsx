@@ -1,8 +1,10 @@
-import React, { useState, useRef, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { theme, brandGradient } from "../lib/theme";
-import AnimatedBackground from "../components/AnimatedBackground";
+import React, { useState, useMemo } from "react";
+import { theme } from "../lib/theme";
+import { arrondi, eclater, ventiler } from "../lib/tva";
 import { parseTva } from "../lib/api";
+import FileDrop from "../components/FileDrop";
+import ModuleShell from "../components/ModuleShell";
+import { Message, champ, primaryBtn, smallBtn } from "../components/ui";
 
 const TAUX = ["20", "10", "5.5", "2.1", "0"];
 const NATURES = {
@@ -17,43 +19,17 @@ const NATURES = {
 const tauxDefaut = (l) =>
   l.nature === "acompte" || l.nature === "trop_percu" ? "20" : "";
 
-const arrondi = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const fmt = (n) =>
   n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const labelTaux = (t) => `${t.replace(".", ",")} %`;
 const dateFr = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
-const nombre = (s) => parseFloat(String(s || "").replace(/\s/g, "").replace(",", "."));
-
-function part(ttc, taux) {
-  const ht = arrondi(ttc / (1 + Number(taux) / 100));
-  return { ttc: arrondi(ttc), ht, tva: arrondi(ttc - ht) };
-}
-
-// Ventilation d'une ligne : celle de la facture, sinon le choix de l'utilisateur.
-function ventiler(l, choix) {
-  if (l.ventilation) return l.ventilation;
-  const c = choix[l.id] || {};
-  if (c.taux === "mixte") {
-    const ht20 = nombre(c.ht20);
-    if (Number.isNaN(ht20)) return null;
-    const ttc20 = arrondi(ht20 * 1.2);
-    return {
-      20: { ht: arrondi(ht20), ttc: ttc20, tva: arrondi(ttc20 - ht20) },
-      10: part(l.ttc - ttc20, "10"),
-    };
-  }
-  return c.taux ? { [c.taux]: part(l.ttc, c.taux) } : null;
-}
 
 export default function Tva() {
-  const navigate = useNavigate();
-  const fileRef = useRef(null);
   const [file, setFile] = useState(null);
-  const [dragOver, setDragOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [data, setData] = useState(null);
-  const [choix, setChoix] = useState({}); // { idLigne: { taux, ht20 } }
+  const [choix, setChoix] = useState({}); // { idLigne: { taux, eclat } }, voir lib/tva.js
   const [enTtc, setEnTtc] = useState(false);
   const [ouverts, setOuverts] = useState(new Set());
   const [showHelp, setShowHelp] = useState(false);
@@ -70,7 +46,7 @@ export default function Tva() {
       setChoix((prev) => {
         const next = {};
         d.lignes.forEach((l) => {
-          if (!l.ventilation) next[l.id] = prev[l.id] || { taux: tauxDefaut(l), ht20: "" };
+          if (!l.ventilation) next[l.id] = prev[l.id] || { taux: tauxDefaut(l) };
         });
         return next;
       });
@@ -101,7 +77,6 @@ export default function Tva() {
     setOuverts(new Set());
     setError("");
     setCopie("");
-    if (fileRef.current) fileRef.current.value = "";
   };
 
   const tableau = useMemo(() => {
@@ -226,67 +201,35 @@ export default function Tva() {
     });
 
   return (
-    <div style={{ minHeight: "100vh", background: theme.bg, fontFamily: theme.font, color: theme.text }}>
-      <AnimatedBackground />
-      <div style={{ position: "relative", zIndex: 1, maxWidth: 1080, margin: "0 auto", padding: "40px 28px 80px" }}>
-        <div style={{ display: "flex", gap: 14, marginBottom: 36 }}>
-          <button onClick={() => navigate("/")} style={btn()}>← Accueil</button>
-          {file && <button onClick={reset} style={btn()}>↻ Réinitialiser</button>}
-        </div>
-
-        <div style={{ marginBottom: 28 }}>
-          <div style={{ fontSize: 11.5, letterSpacing: "2px", textTransform: "uppercase", color: theme.accent, marginBottom: 12, fontWeight: 600 }}>
-            Module · TVA clients
-          </div>
-          <h1 style={{ fontSize: 30, fontWeight: 700, letterSpacing: "-1px", margin: 0 }}>
-            Dus clients par taux de TVA
-          </h1>
-          <p style={{ color: theme.textMuted, fontSize: 15, marginTop: 12, lineHeight: 1.55 }}>
-            Déposez l'export du grand livre, écritures lettrées comprises.
-          </p>
-          <button onClick={() => setShowHelp(true)} style={btn()}>Comment exporter les données ?</button>
-        </div>
-
-        <input
-          ref={fileRef}
-          type="file"
+    <ModuleShell
+      titre="Dus clients par taux de TVA"
+      intro="Déposez l'export du grand livre, écritures lettrées comprises."
+      largeur={1080}
+      onReset={file ? reset : null}
+      aide={
+        <button onClick={() => setShowHelp(true)} style={smallBtn()}>Comment exporter les données ?</button>
+      }
+    >
+        <FileDrop
+          file={file}
           accept=".csv"
-          style={{ display: "none" }}
-          onChange={(e) => pickFile(e.target.files[0])}
+          invite="Glissez votre export CSV ici"
+          onFile={pickFile}
+          occupe={busy}
         />
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => fileRef.current?.click()}
-          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && fileRef.current?.click()}
-          onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-          onDragLeave={() => setDragOver(false)}
-          onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFile(e.dataTransfer.files[0]); }}
-          style={{
-            border: `1.5px dashed ${dragOver ? theme.accent : theme.borderStrong}`,
-            borderRadius: 16,
-            padding: data ? "16px 24px" : "44px 24px",
-            textAlign: "center",
-            cursor: "pointer",
-            background: theme.surface,
-            color: theme.textMuted,
-            fontSize: 14.5,
-          }}
-        >
-          {busy ? "Lecture en cours…" : file ? file.name : "Déposez le CSV ici, ou cliquez pour le choisir"}
-        </div>
 
-        {error && <Message couleur={theme.red}>{error}</Message>}
+        {error && <Message ton="erreur">{error}</Message>}
 
         {data && tableau && (
           <>
-            {data.alertes.map((a) => <Message key={a} couleur={theme.accent}>{a}</Message>)}
+            {data.alertes.map((a) => <Message key={a} ton="warn">{a}</Message>)}
 
             {aRegler.length > 0 && (
               <section style={{ marginTop: 32 }}>
                 <h2 style={h2()}>Taux à choisir</h2>
                 <p style={{ margin: "0 0 14px", fontSize: 13.5, color: theme.textMuted, lineHeight: 1.5 }}>
                   L'export ne donne pas le taux de ces lignes. Les acomptes et trop-perçus sont proposés à 20 %.
+                  Si une facture a deux taux, éclatez-la.
                 </p>
                 <div style={carte()}>
                   {aRegler.map((lignes) => (
@@ -300,7 +243,7 @@ export default function Tva() {
                             Tout le compte à{" "}
                             <select
                               value=""
-                              onChange={(e) => changer(lignes.map((l) => l.id), { taux: e.target.value })}
+                              onChange={(e) => changer(lignes.map((l) => l.id), { taux: e.target.value, eclat: null })}
                               style={champ()}
                             >
                               <option value="" disabled>Choisir…</option>
@@ -309,39 +252,14 @@ export default function Tva() {
                           </label>
                         )}
                       </div>
-                      {lignes.map((l) => {
-                        const c = choix[l.id] || {};
-                        return (
-                          <div key={l.id} style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginTop: 10, fontSize: 13 }}>
-                            <span style={{ width: 78, color: theme.textMuted }}>{l.date}</span>
-                            <span style={{ width: 120, color: theme.textMuted }}>{NATURES[l.nature]}</span>
-                            <span style={{ flex: "1 1 200px" }}>{l.libelle}</span>
-                            <span style={{ width: 90, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{fmt(l.ttc)}</span>
-                            <select
-                              aria-label={`Taux de ${l.libelle}`}
-                              value={c.taux || ""}
-                              onChange={(e) => changer([l.id], { taux: e.target.value })}
-                              style={{ ...champ(), borderColor: c.taux ? theme.border : theme.accent }}
-                            >
-                              <option value="">À choisir</option>
-                              {TAUX.map((t) => <option key={t} value={t}>{labelTaux(t)}</option>)}
-                              <option value="mixte">20 % et 10 %</option>
-                            </select>
-                            {c.taux === "mixte" && (
-                              <label style={{ color: theme.textMuted }}>
-                                HT à 20 %{" "}
-                                <input
-                                  value={c.ht20 || ""}
-                                  onChange={(e) => changer([l.id], { ht20: e.target.value })}
-                                  inputMode="decimal"
-                                  placeholder="0,00"
-                                  style={{ ...champ(), width: 80, textAlign: "right" }}
-                                />
-                              </label>
-                            )}
-                          </div>
-                        );
-                      })}
+                      {lignes.map((l) => (
+                        <LigneATaux
+                          key={l.id}
+                          ligne={l}
+                          choix={choix[l.id] || {}}
+                          onChange={(valeurs) => changer([l.id], valeurs)}
+                        />
+                      ))}
                     </div>
                   ))}
                 </div>
@@ -357,7 +275,7 @@ export default function Tva() {
                   value={data.date_arrete}
                   disabled={busy}
                   onChange={(e) => e.target.value && charger(file, e.target.value)}
-                  style={{ ...champ(), colorScheme: "dark" }}
+                  style={{ ...champ(), colorScheme: "light" }}
                 />
                 <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, cursor: "pointer" }}>
                   <input
@@ -370,23 +288,23 @@ export default function Tva() {
                 </label>
                 <button
                   onClick={copier}
-                  style={{ ...btn(), marginLeft: "auto", background: brandGradient, color: theme.bgDeep, border: "none", fontWeight: 700 }}
+                  style={{ ...primaryBtn(false), width: "auto", marginLeft: "auto", padding: "12px 20px" }}
                 >
                   {copie === "ok" ? "✓ Copié" : "Copier pour Excel"}
                 </button>
               </div>
 
               {copie === "erreur" && (
-                <Message couleur={theme.red}>Le navigateur a bloqué la copie. Sélectionnez le tableau, puis Ctrl+C.</Message>
+                <Message ton="erreur">Le navigateur a bloqué la copie. Sélectionnez le tableau, puis Ctrl+C.</Message>
               )}
               {tableau.nbAChoisir > 0 && (
-                <Message couleur={theme.accent}>
+                <Message ton="warn">
                   {fmt(tableau.nonReparti)} € TTC ne sont pas dans les colonnes de taux :{" "}
                   {tableau.nbAChoisir} ligne(s) sans taux choisi.
                 </Message>
               )}
               {tableau.ecart !== 0 && (
-                <Message couleur={theme.red}>Écart de {fmt(tableau.ecart)} € entre les soldes et la répartition.</Message>
+                <Message ton="erreur">Écart de {fmt(tableau.ecart)} € entre les soldes et la répartition.</Message>
               )}
 
               <div style={{ ...carte(), overflowX: "auto", marginTop: 12 }}>
@@ -406,7 +324,7 @@ export default function Tva() {
                       <React.Fragment key={c.compte}>
                         <tr
                           onClick={() => basculer(c.compte)}
-                          style={{ cursor: "pointer", background: c.partielle ? theme.partial : "transparent" }}
+                          style={{ cursor: "pointer", background: c.partielle ? theme.warnSoft : "transparent" }}
                         >
                           <td style={cell("left")}>
                             <button
@@ -421,19 +339,19 @@ export default function Tva() {
                           </td>
                           <td style={cell("left")}>
                             {c.intitule}
-                            {c.aChoisir && <span style={{ color: theme.accent }}> · taux à choisir</span>}
+                            {c.aChoisir && <span style={{ color: theme.accentText }}> · taux à choisir</span>}
                           </td>
                           <td style={cell()}>{fmt(c.solde)}</td>
                           {tableau.taux.map((t) => <Montant key={t} v={c.sommes[t][mode]} />)}
                         </tr>
                         {ouverts.has(c.compte) &&
                           c.lignes.map((l) => (
-                            <tr key={l.id} style={{ fontSize: 12.5, color: theme.textMuted, background: l.partielle ? theme.partial : theme.surface }}>
+                            <tr key={l.id} style={{ fontSize: 12.5, color: theme.textMuted, background: l.partielle ? theme.warnSoft : theme.surface }}>
                               <td style={{ ...cell("left"), paddingLeft: 32 }}>{l.date}</td>
                               <td style={cell("left")}>
                                 {NATURES[l.nature]} {l.piece} · {l.libelle}
                                 {l.partielle && (
-                                  <span style={{ color: theme.accentLight }}>
+                                  <span style={{ color: theme.warn }}>
                                     {" "}· payée {fmt(l.regle)} sur {fmt(l.montant_origine)}
                                   </span>
                                 )}
@@ -450,7 +368,7 @@ export default function Tva() {
                       <td style={cell()}>{fmt(tableau.solde)}</td>
                       {tableau.taux.map((t) => <td key={t} style={cell()}>{fmt(tableau.total[t][mode])}</td>)}
                     </tr>
-                    <tr style={{ fontWeight: 700, color: theme.accent }}>
+                    <tr style={{ fontWeight: 700, color: theme.accentText }}>
                       <td style={cell("left")} />
                       <td style={cell("left")}>TVA sur les dus</td>
                       <td style={cell()} />
@@ -460,24 +378,22 @@ export default function Tva() {
                 </table>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12, fontSize: 12.5, color: theme.textMuted }}>
-                <span style={{ width: 14, height: 14, borderRadius: 4, background: theme.partial, border: `1px solid ${theme.borderAccent}` }} />
+                <span style={{ width: 14, height: 14, borderRadius: theme.radius, background: theme.warnSoft, border: `1px solid ${theme.warn}` }} />
                 Facture payée en partie, reste dû réparti au prorata des taux.
               </div>
             </section>
           </>
         )}
-      </div>
-
       {showHelp && (
         <div
           onClick={() => setShowHelp(false)}
-          style={{ position: "fixed", inset: 0, zIndex: 10, background: "rgba(0,0,0,0.65)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}
+          style={{ position: "fixed", inset: 0, zIndex: 10, background: theme.overlay, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}
         >
           <div
             role="dialog"
             aria-label="Comment exporter les données"
             onClick={(e) => e.stopPropagation()}
-            style={{ background: theme.bg, border: `1px solid ${theme.borderStrong}`, borderRadius: 16, padding: 28, maxWidth: 520 }}
+            style={{ background: theme.bg, border: `1px solid ${theme.borderStrong}`, borderRadius: theme.radius, padding: 28, maxWidth: 520 }}
           >
             <h2 style={h2()}>Export grand-livre dans ACD</h2>
             <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, lineHeight: 1.8, color: theme.textMuted }}>
@@ -489,11 +405,11 @@ export default function Tva() {
               <li>Solde et révision : tous les comptes</li>
               <li>Format Windows, délimiteur point-virgule</li>
             </ul>
-            <button onClick={() => setShowHelp(false)} style={{ ...btn(), marginTop: 20 }}>Fermer</button>
+            <button onClick={() => setShowHelp(false)} style={{ ...smallBtn(), marginTop: 20 }}>Fermer</button>
           </div>
         </div>
       )}
-    </div>
+    </ModuleShell>
   );
 }
 
@@ -505,45 +421,88 @@ function Montant({ v }) {
   );
 }
 
-function Message({ couleur, children }) {
+// Ligne sans taux connu : un taux unique, ou une facture éclatée en deux taux.
+function LigneATaux({ ligne: l, choix: c, onChange }) {
+  const e = c.eclat;
+  const res = e && eclater(l, e);
+  const majEclat = (valeurs) => onChange({ eclat: { ...e, ...valeurs } });
+
   return (
-    <div role="status" style={{ marginTop: 14, padding: "11px 16px", borderRadius: 10, background: theme.surface, border: `1px solid ${couleur}`, color: couleur, fontSize: 13.5, lineHeight: 1.5 }}>
-      {children}
+    <div style={{ marginTop: 10, fontSize: 13.5 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+        <span style={{ width: 78, color: theme.textMuted }}>{l.date}</span>
+        <span style={{ width: 124, color: theme.textMuted }}>{NATURES[l.nature]}</span>
+        <span style={{ flex: "1 1 200px" }}>{l.libelle}</span>
+        <span style={{ width: 90, textAlign: "right", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{fmt(l.ttc)}</span>
+        {!e && (
+          <select
+            aria-label={`Taux de ${l.libelle}`}
+            value={c.taux || ""}
+            onChange={(ev) => onChange({ taux: ev.target.value })}
+            style={champ({ width: 104, borderColor: c.taux ? theme.borderStrong : theme.warn })}
+          >
+            <option value="">À choisir</option>
+            {TAUX.map((t) => <option key={t} value={t}>{labelTaux(t)}</option>)}
+          </select>
+        )}
+        <button
+          onClick={() => onChange({ eclat: e ? null : { taux: ["20", "10"], ht: "", saisie: 0 } })}
+          style={smallBtn({ width: e ? 208 : 92, padding: "7px 10px" })}
+        >
+          {e ? "Revenir à un seul taux" : "Éclater"}
+        </button>
+      </div>
+
+      {e && (
+        <div style={{ margin: "10px 0 14px", padding: "14px 16px", background: theme.surfaceSoft, borderLeft: `3px solid ${theme.accent}` }}>
+          {l.partielle && (
+            <p style={{ marginBottom: 10, color: theme.textMuted }}>
+              Saisissez le HT de la facture complète ({fmt(l.montant_origine)} TTC).
+              Le reste dû de {fmt(l.ttc)} est réparti au prorata.
+            </p>
+          )}
+          {[0, 1].map((i) => (
+            <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginTop: i ? 8 : 0 }}>
+              <select
+                aria-label={`Taux de la part ${i + 1}`}
+                value={e.taux[i]}
+                onChange={(ev) => majEclat({ taux: e.taux.map((t, j) => (j === i ? ev.target.value : t)) })}
+                style={champ({ width: 90 })}
+              >
+                {TAUX.map((t) => <option key={t} value={t}>{labelTaux(t)}</option>)}
+              </select>
+              <label style={{ color: theme.textMuted }}>
+                HT{" "}
+                <input
+                  aria-label={`HT de la part ${i + 1}`}
+                  value={e.saisie === i ? e.ht : res.facture ? fmt(Math.abs(res.facture[i].ht)) : ""}
+                  onChange={(ev) => majEclat({ ht: ev.target.value, saisie: i })}
+                  inputMode="decimal"
+                  placeholder={e.saisie === i ? "0,00" : "calculé"}
+                  style={champ({ width: 104, marginLeft: 4, textAlign: "right", fontVariantNumeric: "tabular-nums" })}
+                />
+              </label>
+              {res.facture && (
+                <span style={{ color: theme.textMuted, fontVariantNumeric: "tabular-nums" }}>
+                  TVA {fmt(Math.abs(res.facture[i].tva))}, TTC {fmt(Math.abs(res.facture[i].ttc))}
+                  {l.partielle && <strong style={{ color: theme.text }}> · dû {fmt(res.du[i].ttc)}</strong>}
+                </span>
+              )}
+            </div>
+          ))}
+          {res.erreur && <p style={{ marginTop: 10, color: e.ht ? theme.red : theme.warn }}>{res.erreur}</p>}
+        </div>
+      )}
     </div>
   );
 }
 
 function h2() {
-  return { fontSize: 17, fontWeight: 600, margin: "0 0 8px" };
+  return { fontFamily: theme.fontTitle, fontSize: 24, fontWeight: 700, letterSpacing: "-0.3px", margin: "0 0 8px" };
 }
 
 function carte() {
-  return { borderRadius: 14, border: `1px solid ${theme.border}`, background: theme.surface, overflow: "hidden" };
-}
-
-function btn() {
-  return {
-    background: theme.surface,
-    border: `1px solid ${theme.border}`,
-    borderRadius: 9,
-    padding: "9px 15px",
-    color: theme.text,
-    fontSize: 13,
-    cursor: "pointer",
-    fontFamily: theme.font,
-  };
-}
-
-function champ() {
-  return {
-    padding: "7px 10px",
-    borderRadius: 8,
-    border: `1px solid ${theme.border}`,
-    background: theme.bgDeep,
-    color: theme.text,
-    fontSize: 13,
-    fontFamily: theme.font,
-  };
+  return { borderRadius: theme.radius, border: `1px solid ${theme.border}`, background: theme.surface, boxShadow: theme.shadow, overflow: "hidden" };
 }
 
 function cell(align = "right") {

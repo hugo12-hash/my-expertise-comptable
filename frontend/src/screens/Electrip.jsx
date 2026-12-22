@@ -1,15 +1,12 @@
-import React, { useState, useRef, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useMemo } from "react";
 import { theme } from "../lib/theme";
-import AnimatedBackground from "../components/AnimatedBackground";
-import { SectionTitle, DateField, navBtn, smallBtn, primaryBtn, td } from "../components/ui";
+import FileDrop from "../components/FileDrop";
+import ModuleShell from "../components/ModuleShell";
+import { SectionTitle, DateField, smallBtn, primaryBtn, td } from "../components/ui";
 import { parseElectrip, downloadElectripCsv } from "../lib/api";
 
 export default function Electrip() {
-  const navigate = useNavigate();
-  const fileRef = useRef(null);
   const [file, setFile] = useState(null);
-  const [dragOver, setDragOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [data, setData] = useState(null); // { lignes, nb_total, date_min, date_max }
@@ -142,110 +139,22 @@ export default function Electrip() {
         });
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: theme.bg,
-        fontFamily: theme.font,
-        color: theme.text,
-      }}
+    <ModuleShell
+      titre="Retraitement CSV bancaire"
+      intro="Déposez l'export CSV. Sélectionnez les lignes par période et une à une, vérifiez le solde, puis téléchargez le CSV retraité (séparateur ;)."
+      largeur={960}
+      onReset={(file || data) ? reset : null}
     >
-      <AnimatedBackground />
-      <div
-        style={{
-          position: "relative",
-          zIndex: 1,
-          maxWidth: 960,
-          margin: "0 auto",
-          padding: "40px 28px 80px",
-        }}
-      >
-        {/* Nav */}
-        <div style={{ display: "flex", gap: 14, marginBottom: 36 }}>
-          <button onClick={() => navigate("/")} style={navBtn()}>
-            ← Accueil
-          </button>
-          {(file || data) && (
-            <button onClick={reset} style={navBtn()}>
-              ↻ Réinitialiser
-            </button>
-          )}
-        </div>
-
-        {/* Title */}
-        <div style={{ marginBottom: 32 }}>
-          <div
-            style={{
-              fontSize: 11.5,
-              letterSpacing: "2px",
-              textTransform: "uppercase",
-              color: theme.accent,
-              marginBottom: 12,
-              fontWeight: 600,
-            }}
-          >
-            Module · Banque Electrip
-          </div>
-          <h1 style={{ fontSize: 30, fontWeight: 700, letterSpacing: "-1px", margin: 0 }}>
-            Retraitement CSV bancaire
-          </h1>
-          <p style={{ color: theme.textMuted, fontSize: 15, marginTop: 12, lineHeight: 1.55 }}>
-            Déposez l'export CSV. Sélectionnez les lignes par période et une à une,
-            vérifiez le solde, puis téléchargez le CSV retraité (séparateur ;).
-          </p>
-        </div>
-
-        {/* Drop zone */}
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragOver(true);
-          }}
-          onDragLeave={() => setDragOver(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDragOver(false);
-            pickFile(e.dataTransfer.files[0]);
-          }}
-          onClick={() => fileRef.current?.click()}
-          style={{
-            border: `1.5px dashed ${dragOver ? theme.accent : "rgba(255,255,255,0.15)"}`,
-            borderRadius: 16,
-            padding: "44px 24px",
-            textAlign: "center",
-            cursor: "pointer",
-            background: dragOver ? "rgba(255,182,39,0.06)" : "rgba(255,255,255,0.05)",
-            backdropFilter: theme.glassBlur,
-            WebkitBackdropFilter: theme.glassBlur,
-            transition: "all 0.2s",
-          }}
-        >
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".csv,text/csv"
-            hidden
-            onChange={(e) => pickFile(e.target.files[0])}
-          />
-          <div style={{ fontSize: 30, marginBottom: 10 }}>⬆</div>
-          <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>
-            {file ? file.name : "Glissez votre CSV ici"}
-          </div>
-          <div style={{ fontSize: 13, color: theme.textDim }}>
-            {file
-              ? `${(file.size / 1024).toFixed(1)} Ko · cliquez pour changer`
-              : "ou cliquez pour parcourir"}
-          </div>
-        </div>
+        <FileDrop file={file} accept=".csv,text/csv" invite="Glissez votre export CSV ici" onFile={pickFile} />
 
         {error && (
           <div
             style={{
               marginTop: 18,
               padding: "12px 16px",
-              borderRadius: 10,
-              background: "rgba(255,107,107,0.1)",
-              border: "1px solid rgba(255,107,107,0.3)",
+              borderRadius: theme.radius,
+              background: theme.redSoft,
+              border: `1px solid ${theme.red}`,
               color: theme.red,
               fontSize: 14,
             }}
@@ -288,7 +197,7 @@ export default function Electrip() {
                   style={{
                     marginLeft: "auto",
                     fontSize: 13,
-                    color: theme.accent,
+                    color: theme.accentText,
                     fontWeight: 600,
                     alignSelf: "center",
                   }}
@@ -300,7 +209,7 @@ export default function Electrip() {
               <div
                 style={{
                   border: `1px solid ${theme.border}`,
-                  borderRadius: 12,
+                  borderRadius: theme.radius,
                   overflow: "hidden",
                 }}
               >
@@ -316,7 +225,7 @@ export default function Electrip() {
                               padding: "10px 12px",
                               position: "sticky",
                               top: 0,
-                              background: "#141416",
+                              background: theme.surface,
                               color: theme.textDim,
                               fontWeight: 600,
                               fontSize: 11.5,
@@ -340,7 +249,7 @@ export default function Electrip() {
                             onClick={() => toggle(l.index)}
                             style={{
                               cursor: "pointer",
-                              background: checked ? "rgba(255,182,39,0.04)" : "transparent",
+                              background: checked ? theme.accentSoft : "transparent",
                             }}
                           >
                             <td style={td()}>
@@ -349,12 +258,12 @@ export default function Electrip() {
                                   display: "inline-flex",
                                   width: 18,
                                   height: 18,
-                                  borderRadius: 5,
+                                  borderRadius: theme.radius,
                                   border: `1.5px solid ${
-                                    checked ? theme.accent : "rgba(255,255,255,0.2)"
+                                    checked ? theme.accent : theme.borderStrong
                                   }`,
                                   background: checked ? theme.accent : "transparent",
-                                  color: "#1A1205",
+                                  color: theme.ink,
                                   alignItems: "center",
                                   justifyContent: "center",
                                   fontSize: 12,
@@ -370,7 +279,7 @@ export default function Electrip() {
                               style={{
                                 ...td(),
                                 textAlign: "right",
-                                color: l.montant_num < 0 ? theme.red : theme.green,
+                                color: l.montant_num < 0 ? theme.red : theme.accentText,
                                 fontVariantNumeric: "tabular-nums",
                               }}
                             >
@@ -406,9 +315,9 @@ export default function Electrip() {
                     style={{
                       width: "100%",
                       padding: "10px 12px",
-                      borderRadius: 9,
+                      borderRadius: theme.radius,
                       border: `1px solid ${theme.border}`,
-                      background: "rgba(0,0,0,0.3)",
+                      background: theme.surface,
                       color: theme.text,
                       fontSize: 14,
                       outline: "none",
@@ -419,8 +328,8 @@ export default function Electrip() {
                 <div
                   style={{
                     padding: "14px 18px",
-                    borderRadius: 12,
-                    background: "rgba(255,255,255,0.05)",
+                    borderRadius: theme.radius,
+                    background: theme.surfaceSoft,
                     border: `1px solid ${theme.border}`,
                     fontSize: 14,
                     lineHeight: 1.9,
@@ -431,7 +340,7 @@ export default function Electrip() {
                   <br />+ Somme des {soldeCalc.nb} mouvements sélectionnés :{" "}
                   <strong style={{ color: theme.text }}>{fmt(soldeCalc.somme)} €</strong>
                   <br />={" "}
-                  <strong style={{ color: theme.accent, fontSize: 15 }}>
+                  <strong style={{ color: theme.accentText, fontSize: 15 }}>
                     Solde final : {fmt(soldeCalc.final)} €
                   </strong>
                 </div>
@@ -445,10 +354,8 @@ export default function Electrip() {
                 <div
                   style={{
                     padding: "12px 16px",
-                    borderRadius: 10,
-                    background: "rgba(255,182,39,0.08)",
-                    border: "1px solid rgba(255,182,39,0.3)",
-                    color: theme.accent,
+                    borderRadius: theme.radius,
+                    background: theme.warnSoft, border: `1px solid ${theme.warn}`, color: theme.warn,
                     fontSize: 14,
                   }}
                 >
@@ -467,7 +374,6 @@ export default function Electrip() {
             </div>
           </div>
         )}
-      </div>
-    </div>
+    </ModuleShell>
   );
 }

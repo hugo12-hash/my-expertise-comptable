@@ -1,17 +1,14 @@
-import React, { useState, useRef, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { theme, brandGradient } from "../lib/theme";
-import AnimatedBackground from "../components/AnimatedBackground";
-import { SectionTitle, DateField, navBtn, smallBtn, primaryBtn } from "../components/ui";
+import React, { useState, useMemo } from "react";
+import { theme } from "../lib/theme";
+import FileDrop from "../components/FileDrop";
+import ModuleShell from "../components/ModuleShell";
+import { SectionTitle, DateField, smallBtn, primaryBtn } from "../components/ui";
 import { parsePoints, genererPoints, downloadChecklistPoints } from "../lib/api";
 
 const ORDRE_SECTIONS = ["ACHATS", "VENTES", "COMPTE D'ATTENTE"];
 
 export default function Points() {
-  const navigate = useNavigate();
-  const fileRef = useRef(null);
   const [file, setFile] = useState(null);
-  const [dragOver, setDragOver] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -351,86 +348,25 @@ export default function Points() {
   const countChecked = (lignes) => lignes.filter((l) => selected.has(l.index)).length;
 
   return (
-    <div style={{ minHeight: "100vh", background: theme.bg, fontFamily: theme.font, color: theme.text }}>
-      <AnimatedBackground />
-      <div style={{ position: "relative", zIndex: 1, maxWidth: 980, margin: "0 auto", padding: "40px 28px 80px" }}>
-        {/* Nav */}
-        <div style={{ display: "flex", gap: 14, marginBottom: 36 }}>
-          <button onClick={() => navigate("/")} style={navBtn()}>← Accueil</button>
-          {(file || data) && <button onClick={reset} style={navBtn()}>↻ Réinitialiser</button>}
-        </div>
-
-        {/* Title */}
-        <div style={{ marginBottom: 32 }}>
-          <div style={{ fontSize: 11.5, letterSpacing: "2px", textTransform: "uppercase", color: theme.accent, marginBottom: 12, fontWeight: 600 }}>
-            Module · Points en suspens
-          </div>
-          <h1 style={{ fontSize: 30, fontWeight: 700, letterSpacing: "-1px", margin: 0 }}>
-            Justificatifs manquants
-          </h1>
-          <p style={{ color: theme.textMuted, fontSize: 15, marginTop: 12, lineHeight: 1.55 }}>
-            Déposez l'export comptable. Filtrez, sélectionnez les écritures concernées,
-            ajoutez vos demandes, puis générez la liste à envoyer au client.
-          </p>
-          <button
-            onClick={() => setShowHelp(true)}
-            style={{
-              marginTop: 14,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "9px 15px",
-              borderRadius: 9,
-              border: `1px solid ${theme.borderAccent}`,
-              background: "rgba(255,182,39,0.08)",
-              color: theme.accent,
-              fontSize: 13.5,
-              fontWeight: 600,
-              cursor: "pointer",
-              fontFamily: theme.font,
-            }}
-          >
-            <span style={{ fontSize: 15 }}>ⓘ</span>
-            Comment exporter les données ?
-          </button>
-        </div>
-
-        {/* Drop zone */}
-        <div
-          onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-          onDragLeave={() => setDragOver(false)}
-          onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFile(e.dataTransfer.files[0]); }}
-          onClick={() => fileRef.current?.click()}
-          style={{
-            border: `1.5px dashed ${dragOver ? theme.accent : "rgba(255,255,255,0.15)"}`,
-            borderRadius: 16,
-            padding: "40px 24px",
-            textAlign: "center",
-            cursor: "pointer",
-            background: dragOver ? "rgba(255,182,39,0.06)" : "rgba(255,255,255,0.05)",
-            backdropFilter: theme.glassBlur,
-            WebkitBackdropFilter: theme.glassBlur,
-            transition: "all 0.2s",
-          }}
-        >
-          <input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={(e) => pickFile(e.target.files[0])} />
-          <div style={{ fontSize: 28, marginBottom: 10 }}>⬆</div>
-          <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>
-            {file ? file.name : "Glissez votre export CSV ici"}
-          </div>
-          <div style={{ fontSize: 13, color: theme.textDim }}>
-            {file ? `${(file.size / 1024).toFixed(1)} Ko · cliquez pour changer` : "ou cliquez pour parcourir"}
-          </div>
-        </div>
+    <ModuleShell
+      titre="Justificatifs manquants"
+      intro="Déposez l'export comptable. Filtrez, sélectionnez les écritures concernées, ajoutez vos demandes, puis générez la liste à envoyer au client."
+      largeur={980}
+      onReset={(file || data) ? reset : null}
+      aide={
+        <button onClick={() => setShowHelp(true)} style={smallBtn()}>Comment exporter les données ?</button>
+      }
+    >
+        <FileDrop file={file} accept=".csv,text/csv" invite="Glissez votre export CSV ici" onFile={pickFile} />
 
         {error && (
-          <div style={{ marginTop: 18, padding: "12px 16px", borderRadius: 10, background: "rgba(255,107,107,0.1)", border: "1px solid rgba(255,107,107,0.3)", color: theme.red, fontSize: 14 }}>
+          <div style={{ marginTop: 18, padding: "12px 16px", borderRadius: theme.radius, background: theme.redSoft, border: `1px solid ${theme.red}`, color: theme.red, fontSize: 14 }}>
             {error}
           </div>
         )}
 
         {file && !data && (
-          <button onClick={onParse} disabled={busy} style={primaryBtn(busy, { marginTop: 4 })}>
+          <button onClick={onParse} disabled={busy} style={primaryBtn(busy, { marginTop: 16 })}>
             {busy ? "Lecture en cours…" : "Charger le fichier"}
           </button>
         )}
@@ -454,10 +390,10 @@ export default function Points() {
                     onClick={() => toggleJournal(j)}
                     style={{
                       padding: "7px 14px",
-                      borderRadius: 999,
+                      borderRadius: theme.radius,
                       border: `1px solid ${on ? theme.accent : theme.border}`,
-                      background: on ? "rgba(255,182,39,0.12)" : "transparent",
-                      color: on ? theme.accent : theme.textDim,
+                      background: on ? theme.accentSoft : "transparent",
+                      color: on ? theme.accentText : theme.textDim,
                       fontSize: 13,
                       fontWeight: 600,
                       cursor: "pointer",
@@ -488,10 +424,10 @@ export default function Points() {
                   style={{
                     width: 19,
                     height: 19,
-                    borderRadius: 5,
-                    border: `1.5px solid ${inclureLibelle ? theme.accent : "rgba(255,255,255,0.22)"}`,
+                    borderRadius: theme.radius,
+                    border: `1.5px solid ${inclureLibelle ? theme.accent : theme.borderStrong}`,
                     background: inclureLibelle ? theme.accent : "transparent",
-                    color: "#1A1205",
+                    color: theme.ink,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -512,8 +448,8 @@ export default function Points() {
                     alignItems: "center",
                     gap: 14,
                     padding: "12px 16px",
-                    borderRadius: 10,
-                    background: "rgba(255,255,255,0.05)",
+                    borderRadius: theme.radius,
+                    background: theme.surfaceSoft,
                     border: `1px solid ${theme.border}`,
                     maxWidth: 420,
                   }}
@@ -534,7 +470,7 @@ export default function Points() {
                     style={{
                       fontSize: 13,
                       fontWeight: 600,
-                      color: theme.accent,
+                      color: theme.accentText,
                       minWidth: 64,
                       textAlign: "right",
                     }}
@@ -567,9 +503,9 @@ export default function Points() {
                         alignItems: "center",
                         gap: 10,
                         padding: "10px 14px",
-                        borderRadius: 10,
-                        background: "rgba(255,182,39,0.06)",
-                        border: `1px solid rgba(255,182,39,0.15)`,
+                        borderRadius: theme.radius,
+                        background: theme.accentSoft,
+                        border: `1px solid ${theme.accent}`,
                       }}
                     >
                       <CheckBox
@@ -577,7 +513,7 @@ export default function Points() {
                         partial={secPartial}
                         onClick={() => toggleSection(comptes)}
                       />
-                      <span style={{ fontSize: 13.5, fontWeight: 700, letterSpacing: "0.5px", color: theme.accent }}>
+                      <span style={{ fontSize: 13.5, fontWeight: 700, letterSpacing: "0.5px", color: theme.accentText }}>
                         {sec}
                       </span>
                       <span style={{ fontSize: 12, color: theme.textDim, marginLeft: "auto" }}>
@@ -602,8 +538,8 @@ export default function Points() {
                                 alignItems: "center",
                                 gap: 10,
                                 padding: "8px 12px",
-                                borderRadius: 8,
-                                background: "rgba(255,255,255,0.05)",
+                                borderRadius: theme.radius,
+                                background: theme.surfaceSoft,
                                 border: `1px solid ${theme.border}`,
                               }}
                             >
@@ -646,9 +582,9 @@ export default function Points() {
                                           alignItems: "center",
                                           gap: 10,
                                           padding: "6px 12px",
-                                          borderRadius: 6,
+                                          borderRadius: theme.radius,
                                           cursor: "pointer",
-                                          background: on ? "rgba(255,182,39,0.03)" : "transparent",
+                                          background: on ? theme.accentSoft : "transparent",
                                           fontSize: 13,
                                         }}
                                       >
@@ -705,9 +641,9 @@ export default function Points() {
                   style={{
                     flex: 1,
                     padding: "10px 12px",
-                    borderRadius: 9,
+                    borderRadius: theme.radius,
                     border: `1px solid ${theme.border}`,
-                    background: "rgba(0,0,0,0.3)",
+                    background: theme.surface,
                     color: theme.text,
                     fontSize: 14,
                     outline: "none",
@@ -726,8 +662,8 @@ export default function Points() {
                         alignItems: "center",
                         gap: 10,
                         padding: "8px 12px",
-                        borderRadius: 8,
-                        background: "rgba(255,255,255,0.05)",
+                        borderRadius: theme.radius,
+                        background: theme.surfaceSoft,
                         border: `1px solid ${theme.border}`,
                         fontSize: 13.5,
                       }}
@@ -748,7 +684,7 @@ export default function Points() {
             {/* Génération */}
             <div style={{ marginTop: 28 }}>
               <SectionTitle n="4" title="Générer la liste" />
-              <button onClick={onGenerer} disabled={busy} style={primaryBtn(busy, { marginTop: 4 })}>
+              <button onClick={onGenerer} disabled={busy} style={primaryBtn(busy, { marginTop: 16 })}>
                 {busy ? "Génération…" : "Générer les points en suspens"}
               </button>
             </div>
@@ -759,7 +695,7 @@ export default function Points() {
                 <style>{`
                   .psl-row .psl-act { opacity: 0; transition: opacity .15s; }
                   .psl-row:hover .psl-act { opacity: 1; }
-                  .psl-row:hover { background: rgba(255,182,39,0.04); }
+                  .psl-row:hover { background: ${theme.accentSoft}; }
                 `}</style>
 
                 {/* Barre d'actions */}
@@ -767,17 +703,17 @@ export default function Points() {
                   <span style={{ fontSize: 14, fontWeight: 600 }}>Aperçu</span>
 
                   {/* Bascule Cartes / Texte brut */}
-                  <div style={{ display: "flex", gap: 2, padding: 3, borderRadius: 9, background: "rgba(255,255,255,0.05)", border: `1px solid ${theme.border}` }}>
+                  <div style={{ display: "flex", gap: 2, padding: 3, borderRadius: theme.radius, background: theme.surfaceSoft, border: `1px solid ${theme.border}` }}>
                     {[["cartes", "Cartes"], ["texte", "Texte brut"]].map(([mode, label]) => (
                       <button
                         key={mode}
                         onClick={() => setViewMode(mode)}
                         style={{
                           padding: "5px 12px",
-                          borderRadius: 7,
+                          borderRadius: theme.radius,
                           border: "none",
-                          background: viewMode === mode ? "rgba(255,182,39,0.14)" : "transparent",
-                          color: viewMode === mode ? theme.accent : theme.textDim,
+                          background: viewMode === mode ? theme.accentSoft : "transparent",
+                          color: viewMode === mode ? theme.accentText : theme.textDim,
                           fontSize: 12.5,
                           fontWeight: 600,
                           cursor: "pointer",
@@ -798,8 +734,8 @@ export default function Points() {
                       style={{
                         ...smallBtn({ padding: "9px 14px" }),
                         border: "none",
-                        background: brandGradient,
-                        color: "#1A1205",
+                        background: theme.ink,
+                        color: theme.onInk,
                         fontWeight: 700,
                       }}
                     >
@@ -814,9 +750,9 @@ export default function Points() {
                     {result.structure.sections.map((sec) => (
                       <React.Fragment key={sec.nom}>
                         {/* Bandeau de section */}
-                        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 14px", borderRadius: 10, background: "rgba(255,182,39,0.07)", border: "1px solid rgba(255,182,39,0.18)", marginTop: 6 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 14px", borderRadius: theme.radius, background: theme.accentSoft, border: `1px solid ${theme.accent}`, marginTop: 6 }}>
                           <span aria-hidden="true">{SECTION_ICONE[sec.icone] || ""}</span>
-                          <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: "0.4px", color: theme.accent }}>
+                          <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: "0.4px", color: theme.accentText }}>
                             {sec.nom}
                           </span>
                           <span
@@ -830,7 +766,7 @@ export default function Points() {
 
                         {/* Comptes */}
                         {sec.comptes.map((compte) => (
-                          <div key={compte.label} style={{ borderRadius: 10, background: theme.surface, border: `1px solid ${theme.border}`, overflow: "hidden" }}>
+                          <div key={compte.label} style={{ borderRadius: theme.radius, background: theme.surface, border: `1px solid ${theme.border}`, overflow: "hidden" }}>
                             {compte.lignes.length > 1 && (
                               <div style={{ padding: "10px 14px 4px", fontSize: 13, fontWeight: 600 }}>
                                 {compte.label}
@@ -846,7 +782,7 @@ export default function Points() {
                                   gap: 12,
                                   padding: "9px 14px",
                                   fontSize: 13,
-                                  borderTop: i > 0 ? "1px solid rgba(255,255,255,0.05)" : "none",
+                                  borderTop: i > 0 ? `1px solid ${theme.border}` : "none",
                                 }}
                               >
                                 {editing === l.index ? (
@@ -878,7 +814,7 @@ export default function Points() {
                                       </span>
                                     )}
                                     {l.piece && (
-                                      <span style={{ fontSize: 11, padding: "2px 7px", borderRadius: 6, background: "rgba(255,182,39,0.12)", color: theme.accent, flexShrink: 0 }}>
+                                      <span style={{ fontSize: 11, padding: "2px 7px", borderRadius: theme.radius, background: theme.accentSoft, color: theme.accentText, flexShrink: 0 }}>
                                         N°{l.piece}
                                       </span>
                                     )}
@@ -901,13 +837,13 @@ export default function Points() {
                     {/* Autres demandes */}
                     {result.structure.demandes.length > 0 && (
                       <>
-                        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 14px", borderRadius: 10, background: "rgba(255,255,255,0.05)", border: `1px solid ${theme.borderStrong}`, marginTop: 6 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 14px", borderRadius: theme.radius, background: theme.surfaceSoft, border: `1px solid ${theme.borderStrong}`, marginTop: 6 }}>
                           <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: "0.4px", color: theme.textMuted }}>
                             AUTRES DEMANDES
                           </span>
                         </div>
                         {result.structure.demandes.map((d, i) => (
-                          <div key={i} style={{ borderRadius: 10, background: theme.surface, border: `1px solid ${theme.border}`, padding: "11px 14px", fontSize: 13, color: theme.textMuted }}>
+                          <div key={i} style={{ borderRadius: theme.radius, background: theme.surface, border: `1px solid ${theme.border}`, padding: "11px 14px", fontSize: 13, color: theme.textMuted }}>
                             {d}
                           </div>
                         ))}
@@ -925,9 +861,9 @@ export default function Points() {
                       width: "100%",
                       minHeight: 320,
                       padding: "16px",
-                      borderRadius: 12,
+                      borderRadius: theme.radius,
                       border: `1px solid ${theme.border}`,
-                      background: "rgba(0,0,0,0.4)",
+                      background: theme.surface,
                       color: theme.text,
                       fontSize: 13.5,
                       fontFamily: "ui-monospace, monospace",
@@ -943,7 +879,7 @@ export default function Points() {
                   style={{
                     marginTop: 22,
                     padding: "16px 18px",
-                    borderRadius: 12,
+                    borderRadius: theme.radius,
                     background: theme.surface,
                     border: `1px solid ${theme.border}`,
                   }}
@@ -987,8 +923,6 @@ export default function Points() {
             )}
           </div>
         )}
-      </div>
-
       {/* Modale : aide à l'export */}
       {showHelp && (
         <div
@@ -997,9 +931,7 @@ export default function Points() {
             position: "fixed",
             inset: 0,
             zIndex: 50,
-            background: "rgba(0,0,0,0.7)",
-            backdropFilter: "blur(4px)",
-            WebkitBackdropFilter: "blur(4px)",
+            background: theme.overlay,
             display: "flex",
             alignItems: "flex-start",
             justifyContent: "center",
@@ -1012,10 +944,10 @@ export default function Points() {
             style={{
               maxWidth: 640,
               width: "100%",
-              borderRadius: 16,
-              background: "#1A1D24",
+              borderRadius: theme.radius,
+              background: theme.surface,
               border: `1px solid ${theme.borderStrong}`,
-              boxShadow: "0 24px 64px rgba(0,0,0,0.5)",
+              boxShadow: theme.shadow,
               overflow: "hidden",
             }}
           >
@@ -1072,10 +1004,10 @@ export default function Points() {
                         flexShrink: 0,
                         width: 24,
                         height: 24,
-                        borderRadius: 7,
-                        background: "rgba(255,182,39,0.12)",
-                        border: "1px solid rgba(255,182,39,0.25)",
-                        color: theme.accent,
+                        borderRadius: theme.radius,
+                        background: theme.accentSoft,
+                        border: `1px solid ${theme.accent}`,
+                        color: theme.accentText,
                         fontSize: 12.5,
                         fontWeight: 700,
                         display: "flex",
@@ -1096,7 +1028,7 @@ export default function Points() {
               <div
                 style={{
                   marginTop: 20,
-                  borderRadius: 10,
+                  borderRadius: theme.radius,
                   overflow: "hidden",
                   border: `1px solid ${theme.border}`,
                 }}
@@ -1119,10 +1051,10 @@ export default function Points() {
                   marginTop: 20,
                   width: "100%",
                   padding: "12px",
-                  borderRadius: 10,
+                  borderRadius: theme.radius,
                   border: "none",
-                  background: brandGradient,
-                  color: "#1A1205",
+                  background: theme.ink,
+                  color: theme.onInk,
                   fontWeight: 700,
                   fontSize: 14,
                   cursor: "pointer",
@@ -1135,7 +1067,7 @@ export default function Points() {
           </div>
         </div>
       )}
-    </div>
+    </ModuleShell>
   );
 }
 
@@ -1151,10 +1083,10 @@ function CheckBox({ checked, partial, onClick, small }) {
         width: size,
         height: size,
         flexShrink: 0,
-        borderRadius: 5,
-        border: `1.5px solid ${checked || partial ? theme.accent : "rgba(255,255,255,0.22)"}`,
-        background: checked ? theme.accent : partial ? "rgba(255,182,39,0.3)" : "transparent",
-        color: "#1A1205",
+        borderRadius: theme.radius,
+        border: `1.5px solid ${checked || partial ? theme.accent : theme.borderStrong}`,
+        background: checked ? theme.accent : partial ? theme.accentSoft : "transparent",
+        color: theme.ink,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -1174,9 +1106,9 @@ function editInput(flex, width) {
     width: width || "auto",
     minWidth: flex ? 120 : undefined,
     padding: "6px 10px",
-    borderRadius: 7,
+    borderRadius: theme.radius,
     border: `1px solid ${theme.borderStrong}`,
-    background: "rgba(0,0,0,0.3)",
+    background: theme.surface,
     color: theme.text,
     fontSize: 13,
     outline: "none",
@@ -1187,10 +1119,10 @@ function editInput(flex, width) {
 function miniBtn(primary) {
   return {
     padding: "6px 11px",
-    borderRadius: 7,
+    borderRadius: theme.radius,
     border: primary ? "none" : `1px solid ${theme.border}`,
-    background: primary ? theme.accent : "rgba(255,255,255,0.04)",
-    color: primary ? "#1A1205" : theme.textMuted,
+    background: primary ? theme.accent : theme.surfaceSoft,
+    color: primary ? theme.ink : theme.textMuted,
     fontSize: 12.5,
     fontWeight: 600,
     cursor: "pointer",

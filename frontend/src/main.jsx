@@ -2,6 +2,11 @@ import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
+import "@fontsource-variable/inter";
+import "@fontsource-variable/host-grotesk";
+import "@fontsource-variable/archivo/wdth.css";
+import "./styles.css";
+
 import { fetchAuthStatus, getToken } from "./lib/api";
 import { theme } from "./lib/theme";
 import Login from "./screens/Login";

@@ -23,8 +23,8 @@ backend/
 frontend/src/
   main.jsx         routeur et accès par mot de passe
   screens/         un écran par module
-  components/      éléments partagés (boutons, titres, fond animé)
-  lib/             appels à l'API et thème
+  components/      éléments partagés (cadre, dépôt de fichier, boutons)
+  lib/             appels à l'API, thème, liste des modules, calculs TVA
 ```
 
 ## Développement local
@@ -41,7 +41,7 @@ npm install
 npm run dev
 ```
 
-Contrôles : `cd backend && python -m pytest`, et `ruff check backend` depuis la racine.
+Contrôles : `cd backend && python -m pytest`, `cd frontend && npm test`, et `ruff check backend` depuis la racine.
 
 ## Hébergement
 

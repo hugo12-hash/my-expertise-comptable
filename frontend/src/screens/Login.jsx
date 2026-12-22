@@ -1,6 +1,8 @@
 import React, { useState } from "react";
-import { theme, brandGradient } from "../lib/theme";
+import { theme } from "../lib/theme";
 import { login } from "../lib/api";
+import { Logo } from "../components/Header";
+import { Message, champ, primaryBtn } from "../components/ui";
 
 export default function Login({ onSuccess }) {
   const [password, setPassword] = useState("");
@@ -22,120 +24,24 @@ export default function Login({ onSuccess }) {
   };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: theme.bg,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontFamily: theme.font,
-        padding: 20,
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: 380,
-          background: theme.surface,
-          border: `1px solid ${theme.border}`,
-          borderRadius: 18,
-          padding: "40px 32px",
-          backdropFilter: "blur(12px)",
-        }}
-      >
-        <div
-          style={{
-            width: 48,
-            height: 48,
-            borderRadius: 13,
-            background: brandGradient,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontWeight: 800,
-            fontSize: 17,
-            color: "#1A1205",
-            margin: "0 auto 24px",
-          }}
-        >
-          MY
-        </div>
-        <h1
-          style={{
-            color: theme.text,
-            fontSize: 20,
-            fontWeight: 600,
-            textAlign: "center",
-            margin: "0 0 6px",
-          }}
-        >
-          Accès sécurisé
-        </h1>
-        <p
-          style={{
-            color: theme.textDim,
-            fontSize: 13.5,
-            textAlign: "center",
-            margin: "0 0 28px",
-          }}
-        >
-          Entrez le mot de passe pour accéder à la plateforme
-        </p>
-
-        <form onSubmit={submit}>
+    <div className="page connexion">
+      <form onSubmit={submit} className="connexion__carte">
+        <Logo />
+        <label style={{ display: "block", margin: "36px 0 14px", fontSize: 13, color: theme.textMuted }}>
+          Mot de passe du cabinet
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Mot de passe"
             autoFocus
-            style={{
-              width: "100%",
-              padding: "12px 14px",
-              borderRadius: 10,
-              border: `1px solid ${theme.border}`,
-              background: "rgba(0,0,0,0.3)",
-              color: theme.text,
-              fontSize: 14,
-              outline: "none",
-              marginBottom: 14,
-              fontFamily: theme.font,
-            }}
+            style={champ({ display: "block", width: "100%", marginTop: 8, padding: "13px 14px", fontSize: 15 })}
           />
-          {error && (
-            <div
-              style={{
-                color: theme.red,
-                fontSize: 13,
-                marginBottom: 14,
-                textAlign: "center",
-              }}
-            >
-              {error}
-            </div>
-          )}
-          <button
-            type="submit"
-            disabled={busy || !password}
-            style={{
-              width: "100%",
-              padding: "12px",
-              borderRadius: 10,
-              border: "none",
-              background: busy ? theme.textDim : brandGradient,
-              color: "#1A1205",
-              fontWeight: 700,
-              fontSize: 14,
-              cursor: busy || !password ? "default" : "pointer",
-              opacity: !password ? 0.5 : 1,
-              fontFamily: theme.font,
-            }}
-          >
-            {busy ? "Connexion…" : "Se connecter"}
-          </button>
-        </form>
-      </div>
+        </label>
+        {error && <Message ton="erreur" style={{ margin: "0 0 14px" }}>{error}</Message>}
+        <button type="submit" disabled={busy || !password} style={primaryBtn(busy || !password)}>
+          {busy ? "Connexion…" : "Se connecter"}
+        </button>
+      </form>
     </div>
   );
 }

@@ -1,15 +1,12 @@
-import React, { useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from "react";
 import { theme } from "../lib/theme";
-import AnimatedBackground from "../components/AnimatedBackground";
-import { navBtn, primaryBtn, td } from "../components/ui";
+import FileDrop from "../components/FileDrop";
+import ModuleShell from "../components/ModuleShell";
+import { primaryBtn, td } from "../components/ui";
 import { extractReleves, downloadRelevesExcel } from "../lib/api";
 
 export default function Releves() {
-  const navigate = useNavigate();
-  const fileRef = useRef(null);
   const [file, setFile] = useState(null);
-  const [dragOver, setDragOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
@@ -75,126 +72,13 @@ export default function Releves() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: theme.bg,
-        fontFamily: theme.font,
-        color: theme.text,
-      }}
+    <ModuleShell
+      titre="Relevé bancaire → Excel comptable"
+      intro="Déposez un PDF. L'outil détecte la banque, extrait les lignes et génère un Excel avec contrepartie 471."
+      largeur={880}
+      onReset={(file || result) ? reset : null}
     >
-      <AnimatedBackground />
-      <div
-        style={{
-          position: "relative",
-          zIndex: 1,
-          maxWidth: 880,
-          margin: "0 auto",
-          padding: "40px 28px 80px",
-        }}
-      >
-        {/* Breadcrumb / nav */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 14,
-            marginBottom: 36,
-          }}
-        >
-          <button onClick={() => navigate("/")} style={navBtn()}>
-            ← Accueil
-          </button>
-          {(file || result) && (
-            <button onClick={reset} style={navBtn()}>
-              ↻ Réinitialiser
-            </button>
-          )}
-        </div>
-
-        {/* Title */}
-        <div style={{ marginBottom: 32 }}>
-          <div
-            style={{
-              fontSize: 11.5,
-              letterSpacing: "2px",
-              textTransform: "uppercase",
-              color: theme.accent,
-              marginBottom: 12,
-              fontWeight: 600,
-            }}
-          >
-            Module · Relevés bancaires
-          </div>
-          <h1
-            style={{
-              fontSize: 30,
-              fontWeight: 700,
-              letterSpacing: "-1px",
-              margin: 0,
-            }}
-          >
-            Relevé bancaire → Excel comptable
-          </h1>
-          <p
-            style={{
-              color: theme.textMuted,
-              fontSize: 15,
-              marginTop: 12,
-              lineHeight: 1.55,
-            }}
-          >
-            Déposez un PDF. L'outil détecte la banque, extrait les lignes et
-            génère un Excel avec contrepartie 471.
-          </p>
-        </div>
-
-        {/* Drop zone */}
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragOver(true);
-          }}
-          onDragLeave={() => setDragOver(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDragOver(false);
-            pickFile(e.dataTransfer.files[0]);
-          }}
-          onClick={() => fileRef.current?.click()}
-          style={{
-            border: `1.5px dashed ${
-              dragOver ? theme.accent : "rgba(255,255,255,0.15)"
-            }`,
-            borderRadius: 16,
-            padding: "44px 24px",
-            textAlign: "center",
-            cursor: "pointer",
-            background: dragOver
-              ? "rgba(255,182,39,0.06)"
-              : "rgba(255,255,255,0.05)",
-            backdropFilter: theme.glassBlur,
-            WebkitBackdropFilter: theme.glassBlur,
-            transition: "all 0.2s",
-          }}
-        >
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/pdf"
-            hidden
-            onChange={(e) => pickFile(e.target.files[0])}
-          />
-          <div style={{ fontSize: 30, marginBottom: 10 }}>⬆</div>
-          <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>
-            {file ? file.name : "Glissez votre PDF ici"}
-          </div>
-          <div style={{ fontSize: 13, color: theme.textDim }}>
-            {file
-              ? `${(file.size / 1024).toFixed(1)} Ko · cliquez pour changer`
-              : "ou cliquez pour parcourir"}
-          </div>
-        </div>
+        <FileDrop file={file} accept=".pdf,application/pdf" invite="Glissez votre relevé PDF ici" onFile={pickFile} />
 
         {/* Options */}
         <div
@@ -222,8 +106,8 @@ export default function Releves() {
           style={{
             marginTop: 18,
             padding: "16px 18px",
-            borderRadius: 12,
-            background: "rgba(255,255,255,0.05)",
+            borderRadius: theme.radius,
+            background: theme.surfaceSoft,
             border: `1px solid ${theme.border}`,
           }}
         >
@@ -284,9 +168,9 @@ export default function Releves() {
             style={{
               marginTop: 18,
               padding: "12px 16px",
-              borderRadius: 10,
-              background: "rgba(255,107,107,0.1)",
-              border: "1px solid rgba(255,107,107,0.3)",
+              borderRadius: theme.radius,
+              background: theme.redSoft,
+              border: `1px solid ${theme.red}`,
               color: theme.red,
               fontSize: 14,
             }}
@@ -314,8 +198,7 @@ export default function Releves() {
             busy={busy}
           />
         )}
-      </div>
-    </div>
+    </ModuleShell>
   );
 }
 
@@ -335,10 +218,10 @@ function Results({ result, onDownload, busy }) {
       <div
         style={{
           padding: "14px 18px",
-          borderRadius: 12,
-          background: "rgba(61,214,140,0.08)",
-          border: "1px solid rgba(61,214,140,0.25)",
-          color: theme.green,
+          borderRadius: theme.radius,
+          background: theme.accentSoft,
+          border: `1px solid ${theme.accent}`,
+          color: theme.accentText,
           fontSize: 14,
           marginBottom: 20,
         }}
@@ -353,14 +236,14 @@ function Results({ result, onDownload, busy }) {
         <div
           style={{
             padding: "14px 18px",
-            borderRadius: 12,
+            borderRadius: theme.radius,
             background: verification.solde_ok
-              ? "rgba(61,214,140,0.06)"
-              : "rgba(255,182,39,0.08)",
+              ? theme.accentSoft
+              : theme.warnSoft,
             border: `1px solid ${
               verification.solde_ok
-                ? "rgba(61,214,140,0.25)"
-                : "rgba(255,182,39,0.3)"
+                ? theme.accent
+                : theme.warn
             }`,
             fontSize: 13.5,
             marginBottom: 20,
@@ -371,7 +254,7 @@ function Results({ result, onDownload, busy }) {
           <div
             style={{
               fontWeight: 600,
-              color: verification.solde_ok ? theme.green : theme.accent,
+              color: verification.solde_ok ? theme.accentText : theme.accent,
               marginBottom: 6,
             }}
           >
@@ -409,7 +292,7 @@ function Results({ result, onDownload, busy }) {
       <div
         style={{
           border: `1px solid ${theme.border}`,
-          borderRadius: 12,
+          borderRadius: theme.radius,
           overflow: "hidden",
           marginBottom: 24,
         }}
@@ -437,7 +320,7 @@ function Results({ result, onDownload, busy }) {
                       padding: "10px 14px",
                       position: "sticky",
                       top: 0,
-                      background: "#141416",
+                      background: theme.surface,
                       color: theme.textDim,
                       fontWeight: 600,
                       fontSize: 11.5,
@@ -500,9 +383,9 @@ function Field({ label, value, onChange, placeholder = "", type = "text" }) {
         style={{
           width: "100%",
           padding: "10px 12px",
-          borderRadius: 9,
+          borderRadius: theme.radius,
           border: `1px solid ${theme.border}`,
-          background: "rgba(0,0,0,0.3)",
+          background: theme.surface,
           color: theme.text,
           fontSize: 14,
           outline: "none",
@@ -531,13 +414,13 @@ function Checkbox({ label, checked, onChange }) {
         style={{
           width: 20,
           height: 20,
-          borderRadius: 6,
-          border: `1.5px solid ${checked ? theme.accent : "rgba(255,255,255,0.2)"}`,
+          borderRadius: theme.radius,
+          border: `1.5px solid ${checked ? theme.accent : theme.borderStrong}`,
           background: checked ? theme.accent : "transparent",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: "#1A1205",
+          color: theme.ink,
           fontSize: 13,
           fontWeight: 800,
           transition: "all 0.15s",
@@ -555,7 +438,7 @@ function Stat({ label, value }) {
     <div
       style={{
         padding: "16px 18px",
-        borderRadius: 12,
+        borderRadius: theme.radius,
         background: theme.surface,
         border: `1px solid ${theme.border}`,
       }}

@@ -1,83 +1,69 @@
 // Éléments d'interface partagés par les écrans. Les styles acceptent des
 // surcharges : primaryBtn(busy, { marginTop: 24 }).
 import React from "react";
-import { theme, brandGradient } from "../lib/theme";
+import { theme } from "../lib/theme";
 
 export function SectionTitle({ n, title }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-      <span
-        style={{
-          width: 24,
-          height: 24,
-          borderRadius: 7,
-          background: "rgba(255,182,39,0.12)",
-          border: "1px solid rgba(255,182,39,0.25)",
-          color: theme.accent,
-          fontSize: 12,
-          fontWeight: 700,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        {n}
-      </span>
-      <span style={{ fontSize: 15, fontWeight: 600 }}>{title}</span>
+    <h2 style={{ fontFamily: theme.fontTitle, fontSize: 20, fontWeight: 700, letterSpacing: "-0.3px", margin: "0 0 14px" }}>
+      <span style={{ color: theme.accentText }}>{n}.</span> {title}
+    </h2>
+  );
+}
+
+export function Message({ ton = "info", style = {}, children }) {
+  const tons = {
+    info: [theme.accentSoft, theme.accentText],
+    warn: [theme.warnSoft, theme.warn],
+    erreur: [theme.redSoft, theme.red],
+  };
+  const [background, color] = tons[ton];
+  return (
+    <div
+      role={ton === "erreur" ? "alert" : "status"}
+      style={{ marginTop: 14, padding: "11px 16px", borderRadius: theme.radius, background, color, fontSize: 14, lineHeight: 1.5, ...style }}
+    >
+      {children}
     </div>
   );
 }
 
 export function DateField({ label, value, onChange }) {
   return (
-    <div>
-      <label
-        style={{ display: "block", fontSize: 12, color: theme.textDim, marginBottom: 6 }}
-      >
-        {label}
-      </label>
+    <label style={{ display: "block", fontSize: 13, color: theme.textDim }}>
+      {label}
       <input
         type="date"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        style={{
-          width: "100%",
-          padding: "10px 12px",
-          borderRadius: 9,
-          border: `1px solid ${theme.border}`,
-          background: "rgba(0,0,0,0.3)",
-          color: theme.text,
-          fontSize: 14,
-          outline: "none",
-          fontFamily: theme.font,
-          colorScheme: "dark",
-        }}
+        style={champ({ display: "block", width: "100%", marginTop: 6, padding: "10px 12px", fontSize: 14 })}
       />
-    </div>
+    </label>
   );
 }
 
-export function navBtn() {
+export function champ(style = {}) {
   return {
-    background: "rgba(255,255,255,0.04)",
-    border: `1px solid ${theme.border}`,
-    borderRadius: 9,
-    padding: "8px 14px",
-    color: theme.textMuted,
+    padding: "7px 10px",
+    borderRadius: theme.radius,
+    border: `1px solid ${theme.borderStrong}`,
+    background: theme.surface,
+    color: theme.text,
     fontSize: 13,
-    cursor: "pointer",
     fontFamily: theme.font,
+    ...style,
   };
 }
 
 export function smallBtn(style = {}) {
   return {
-    background: "rgba(255,255,255,0.04)",
-    border: `1px solid ${theme.border}`,
-    borderRadius: 8,
-    padding: "8px 14px",
+    background: theme.surface,
+    border: `1px solid ${theme.borderStrong}`,
+    borderRadius: theme.radius,
+    padding: "9px 14px",
     color: theme.text,
     fontSize: 13,
+    fontWeight: 600,
     cursor: "pointer",
     fontFamily: theme.font,
     whiteSpace: "nowrap",
@@ -88,12 +74,12 @@ export function smallBtn(style = {}) {
 export function primaryBtn(busy, style = {}) {
   return {
     width: "100%",
-    padding: "13px",
-    borderRadius: 11,
+    padding: "15px 24px",
+    borderRadius: theme.radius,
     border: "none",
-    background: busy ? theme.textDim : brandGradient,
-    color: "#1A1205",
-    fontWeight: 700,
+    background: busy ? theme.textDim : theme.ink,
+    color: theme.onInk,
+    fontWeight: 600,
     fontSize: 14.5,
     cursor: busy ? "default" : "pointer",
     fontFamily: theme.font,
@@ -104,7 +90,7 @@ export function primaryBtn(busy, style = {}) {
 export function td(style = {}) {
   return {
     padding: "9px 12px",
-    borderBottom: "1px solid rgba(255,255,255,0.04)",
+    borderBottom: `1px solid ${theme.border}`,
     ...style,
   };
 }
