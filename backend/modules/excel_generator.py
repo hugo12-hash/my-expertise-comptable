@@ -5,12 +5,11 @@ Pour chaque transaction, génère 2 lignes (partie double) :
 - Ligne 2 : compte contrepartie (471, sens inversé)
 """
 import io
-from typing import List, Dict
-import pandas as pd
-from openpyxl import Workbook
-from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-from openpyxl.utils import get_column_letter
+from typing import Dict, List
 
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
 
 COLUMNS = ['DATE', 'PIECE', 'COMPTE', 'LIB', 'DEBIT', 'CREDIT']
 
@@ -92,7 +91,6 @@ def generate_excel(
     transactions: List[Dict],
     compte_banque: str = "51200000",
     compte_contrepartie: str = "47100000",
-    filename_label: str = "Releve",
 ) -> io.BytesIO:
     """
     Génère un fichier Excel formaté à partir des transactions.
@@ -162,14 +160,3 @@ def generate_excel(
     wb.save(output)
     output.seek(0)
     return output
-
-
-def build_preview_dataframe(
-    transactions: List[Dict],
-    compte_banque: str = "51200000",
-    compte_contrepartie: str = "47100000",
-) -> pd.DataFrame:
-    """Construit un DataFrame pandas pour l'aperçu dans Streamlit."""
-    rows = build_comptable_rows(transactions, compte_banque, compte_contrepartie)
-    df = pd.DataFrame(rows, columns=COLUMNS)
-    return df

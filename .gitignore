@@ -1,0 +1,13 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+backend/static/
+.DS_Store
+.env
+.pytest_cache/
+hf_token.txt
+# Jamais de données clients dans le dépôt
+*.csv
+*.xlsx
+*.pdf

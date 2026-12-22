@@ -1,0 +1,14 @@
+# Hébergement Render : chaque push sur main redéploie l'application.
+services:
+  - type: web
+    name: myec
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_PASSWORD   # demandé à la création, jamais dans le dépôt
+        sync: false
+      - key: GEMINI_API_KEY # facultatif (OCR par IA)
+        sync: false

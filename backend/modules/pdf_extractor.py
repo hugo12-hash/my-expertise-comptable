@@ -5,14 +5,13 @@ Stratégie en cascade :
 2. OCR (pytesseract) si le PDF est un scan
 3. Gemini API en dernier recours (PDFs très atypiques)
 """
-import re
 import io
 import json
+import re
 from datetime import datetime
-from typing import List, Dict, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import pdfplumber
-
 
 # ---------- Regex ----------
 # Date au format JJ.MM ou JJ/MM (jour.mois sans année, fréquent sur les relevés FR)
@@ -228,7 +227,7 @@ def _parse_positioned_words(
 
     # Parcourir les lignes
     current_tx = None
-    for y, words_in_line in sorted_lines:
+    for _, words_in_line in sorted_lines:
         words_in_line.sort(key=lambda w: w['x0'])
         texts = [w['text'] for w in words_in_line]
         line_text = ' '.join(texts)
@@ -388,8 +387,8 @@ def extract_with_ocr(pdf_bytes: bytes, dpi: int = 300) -> Tuple[List[Dict], Dict
     }
 
     try:
-        from pdf2image import convert_from_bytes
         import pytesseract
+        from pdf2image import convert_from_bytes
     except ImportError as e:
         metadata['error'] = f"Modules OCR non installés : {e}"
         return [], metadata
@@ -550,12 +549,14 @@ def extract_with_gemini(
 
     genai.configure(api_key=api_key)
 
-    # Liste des modèles à essayer (du plus récent au plus stable)
+    # Liste des modèles à essayer (du plus récent au plus stable).
+    # Mise à jour 2026 : les modèles Gemini 1.5 et 2.0 ont été arrêtés
+    # (erreur 404). On utilise les versions 2.5+ actuellement disponibles.
     MODELS_TO_TRY = [
-        'gemini-2.0-flash',
-        'gemini-2.0-flash-001',
+        'gemini-2.5-flash',
+        'gemini-3.5-flash',
+        'gemini-2.5-flash-lite',
         'gemini-flash-latest',
-        'gemini-1.5-flash-latest',
     ]
 
     prompt = """Tu es un assistant spécialisé en extraction de données bancaires.
@@ -593,12 +594,12 @@ RÈGLES STRICTES :
         try:
             from pdf2image import convert_from_bytes
         except ImportError as e:
-            raise RuntimeError(f"pdf2image requis pour le mode image : {e}")
+            raise RuntimeError(f"pdf2image requis pour le mode image : {e}") from e
 
         try:
             images = convert_from_bytes(pdf_bytes, dpi=200)
         except Exception as e:
-            raise RuntimeError(f"Conversion PDF→image échouée : {e}")
+            raise RuntimeError(f"Conversion PDF→image échouée : {e}") from e
 
         # Construire le contenu : prompt + une image par page
         content = [prompt]
@@ -617,6 +618,7 @@ RÈGLES STRICTES :
         ]
 
     last_error = None
+    all_errors = []
     for model_name in MODELS_TO_TRY:
         try:
             model = genai.GenerativeModel(model_name)
@@ -652,10 +654,15 @@ RÈGLES STRICTES :
 
         except Exception as e:
             last_error = f"{model_name}: {str(e)[:200]}"
+            all_errors.append(last_error)
             continue
 
     # Tous les modèles ont échoué
-    raise RuntimeError(f"Aucun modèle Gemini disponible. Dernière erreur : {last_error}")
+    details = " | ".join(all_errors) if all_errors else "aucune tentative"
+    raise RuntimeError(
+        f"Aucun modèle Gemini disponible. Vérifiez votre clé API et que les "
+        f"modèles existent encore. Détails : {details}"
+    )
 
 
 # ---------- Extraction des soldes (pour vérification) ----------
