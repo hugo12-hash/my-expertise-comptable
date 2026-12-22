@@ -20,7 +20,7 @@ button:not(:disabled):hover { filter: brightness(0.96); }
 .page { min-height: 100vh; background: radial-gradient(60% 260px at 50% 0, rgba(23, 189, 115, 0.1), rgba(23, 189, 115, 0)); overflow-x: clip; }
 
 .logo { display: inline-flex; align-items: center; gap: 9px; font: 900 27px/1 var(--enseigne); font-stretch: 125%; letter-spacing: -0.05em; }
-.logo__tag { padding: 4px 6px; border-radius: var(--rayon); background: var(--vert); color: var(--encre); font: 600 11.5px/1 var(--police); letter-spacing: -0.01em; }
+.logo__tag { padding: 5px 8px; border-radius: var(--rayon); background: var(--vert); color: var(--encre); font: 600 14px/1 var(--police); letter-spacing: -0.01em; }
 
 .header { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1120px; min-height: 88px; margin: 0 auto; padding: 0 28px; }
 .header__nav { display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none; }

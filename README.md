@@ -1,4 +1,4 @@
-# MY Expertise Comptable
+# MY ATELIER
 
 Application web interne du cabinet : on dépose un fichier, on récupère un résultat
 prêt à l'emploi. Les fichiers sont traités en mémoire et ne sont jamais enregistrés.

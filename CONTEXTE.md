@@ -4,6 +4,8 @@
 
 ## Public et règles
 
+- **Nom de l'application : MY ATELIER.** « MY EXPERTISE COMPTABLE » est le nom du cabinet : il reste dans ce que
+  reçoivent les clients (emails, checklist).
 - Outil interne d'un cabinet d'expertise comptable, utilisé par des collègues non techniques. Tout est en français.
 - Services gratuits uniquement, sans carte bancaire.
 - Jamais de donnée client dans le dépôt.

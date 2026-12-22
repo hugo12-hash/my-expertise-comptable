@@ -5,7 +5,7 @@ import { MODULES } from "../lib/modules";
 export function Logo() {
   return (
     <span className="logo">
-      MY<span className="logo__tag">Expertise comptable</span>
+      MY<span className="logo__tag">Atelier</span>
     </span>
   );
 }

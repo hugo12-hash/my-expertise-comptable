@@ -1,5 +1,5 @@
 """
-MY Expertise Comptable — API backend (FastAPI).
+MY ATELIER — API backend (FastAPI).
 
 Assemble les routes des modules et sert le frontend React compilé.
 """
@@ -12,7 +12,7 @@ from starlette.exceptions import HTTPException
 import auth
 from routes import electrip, email, points, releves, tva
 
-app = FastAPI(title="MY Expertise Comptable API")
+app = FastAPI(title="MY ATELIER API")
 
 for module in (auth, releves, electrip, points, email, tva):
     app.include_router(module.router)
