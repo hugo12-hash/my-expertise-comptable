@@ -81,40 +81,6 @@ export async function downloadRelevesExcel(
   return r.blob();
 }
 
-// Module Banque Electrip : parse le CSV, renvoie toutes les lignes.
-export async function parseElectrip(file) {
-  const form = new FormData();
-  form.append("file", file);
-  const r = await fetch("/api/electrip/parse", {
-    method: "POST",
-    headers: { "X-Auth-Token": authToken },
-    body: form,
-  });
-  if (r.status === 401) throw new Error("Session expirée. Reconnectez-vous.");
-  if (!r.ok) {
-    const detail = await safeDetail(r);
-    throw new Error(detail || "Erreur lors de la lecture du CSV.");
-  }
-  return r.json();
-}
-
-// Module Banque Electrip : génère le CSV retraité des lignes sélectionnées.
-export async function downloadElectripCsv(file, indices) {
-  const form = new FormData();
-  form.append("file", file);
-  form.append("indices", indices.join(","));
-  const r = await fetch("/api/electrip/csv", {
-    method: "POST",
-    headers: { "X-Auth-Token": authToken },
-    body: form,
-  });
-  if (!r.ok) {
-    const detail = await safeDetail(r);
-    throw new Error(detail || "Erreur lors de la génération du CSV.");
-  }
-  return r.blob();
-}
-
 // Module Points en suspens : parse l'export comptable, renvoie les lignes.
 export async function parsePoints(file) {
   const form = new FormData();

@@ -6,7 +6,6 @@ prêt à l'emploi. Les fichiers sont traités en mémoire et ne sont jamais enre
 | Module | Entrée | Résultat |
 |---|---|---|
 | Relevés bancaires | PDF natif ou scanné | Excel comptable (contreparties 512 / 471) |
-| Banque Electrip | CSV bancaire | CSV retraité, solde vérifié |
 | Points en suspens | Export grand livre ACD | Liste des justificatifs manquants, checklist client |
 | Email fiscal | Déclaration PDF | Message client selon le solde |
 | TVA clients | Export grand livre ACD | Dus clients par taux de TVA, à coller dans Excel |

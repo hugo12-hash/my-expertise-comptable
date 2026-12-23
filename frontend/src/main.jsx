@@ -12,7 +12,6 @@ import { theme } from "./lib/theme";
 import Login from "./screens/Login";
 import Home from "./screens/Home";
 import Releves from "./screens/Releves";
-import Electrip from "./screens/Electrip";
 import Points from "./screens/Points";
 import Email from "./screens/Email";
 import Tva from "./screens/Tva";
@@ -86,7 +85,6 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/releves" element={<Releves />} />
-        <Route path="/electrip" element={<Electrip />} />
         <Route path="/points" element={<Points />} />
         <Route path="/email" element={<Email />} />
         <Route path="/tva" element={<Tva />} />

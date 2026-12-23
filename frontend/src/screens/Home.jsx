@@ -226,11 +226,4 @@ const VIGNETTES = {
   email: () => (
     <div className="mini mini--cas"><p>Remboursement</p><p>Reste à payer</p><p>Équilibré</p></div>
   ),
-  electrip: () => (
-    <div className="mini mini--table">
-      <p><span>01112026</span><b>10.50</b></p>
-      <p><span>02112026</span><b>-3.20</b></p>
-      <p className="ok"><span>Solde</span><b>7.30</b></p>
-    </div>
-  ),
 };

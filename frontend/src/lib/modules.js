@@ -28,11 +28,4 @@ export const MODULES = [
     label: "Email fiscal",
     desc: "La déclaration PDF donne le message client, rédigé selon le solde.",
   },
-  {
-    id: "electrip",
-    route: "/electrip",
-    court: "Electrip",
-    label: "Banque Electrip",
-    desc: "L'export CSV est retraité ligne par ligne et le solde est vérifié.",
-  },
 ];

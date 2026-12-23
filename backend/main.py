@@ -10,11 +10,11 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
 import auth
-from routes import electrip, email, points, releves, tva
+from routes import email, points, releves, tva
 
 app = FastAPI(title="MY ATELIER API")
 
-for module in (auth, releves, electrip, points, email, tva):
+for module in (auth, releves, points, email, tva):
     app.include_router(module.router)
 
 
