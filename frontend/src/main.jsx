@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { Suspense, lazy, useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
@@ -15,6 +15,9 @@ import Releves from "./screens/Releves";
 import Points from "./screens/Points";
 import Email from "./screens/Email";
 import Tva from "./screens/Tva";
+
+// Chargé à la demande : les bibliothèques PDF sont lourdes.
+const Pdf = lazy(() => import("./screens/pdf"));
 
 function App() {
   // États d'authentification :
@@ -88,7 +91,7 @@ function App() {
         <Route path="/points" element={<Points />} />
         <Route path="/email" element={<Email />} />
         <Route path="/tva" element={<Tva />} />
-        {/* Les écrans suivants seront ajoutés au fur et à mesure de la migration */}
+        <Route path="/pdf/:outil?" element={<Suspense fallback={null}><Pdf /></Suspense>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

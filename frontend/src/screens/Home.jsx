@@ -206,6 +206,7 @@ function Points() {
 
 // ---------- Vignettes de la grille ----------
 const VIGNETTES = {
+  pdf: () => <div className="mini mini--pdf"><i /><i /><b /><i /></div>,
   releves: () => (
     <div className="mini mini--table">
       <p><span>51200000</span><b>1 250,00</b></p>

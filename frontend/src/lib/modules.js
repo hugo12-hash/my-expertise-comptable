@@ -1,6 +1,13 @@
 // Liste unique des modules : accueil, navigation et titres s'en servent.
 export const MODULES = [
   {
+    id: "pdf",
+    route: "/pdf",
+    court: "PDF",
+    label: "Outils PDF",
+    desc: "Fusionner, découper, extraire des pages ou les réorganiser, avec un aperçu de chaque page.",
+  },
+  {
     id: "releves",
     route: "/releves",
     court: "Relevés",

@@ -1,10 +1,12 @@
 import React, { useRef, useState } from "react";
 
 // Zone de dépôt : glisser un fichier, cliquer ou utiliser le clavier.
-export default function FileDrop({ file, accept, invite, onFile, occupe = false }) {
+// Avec « multiple », onFile reçoit la liste des fichiers.
+export default function FileDrop({ file, accept, invite, onFile, multiple = false, occupe = false }) {
   const ref = useRef(null);
   const [survol, setSurvol] = useState(false);
   const ouvrir = () => ref.current?.click();
+  const recevoir = (fichiers) => fichiers.length && onFile(multiple ? [...fichiers] : fichiers[0]);
 
   return (
     <div
@@ -20,16 +22,17 @@ export default function FileDrop({ file, accept, invite, onFile, occupe = false 
       }}
       onDragOver={(e) => { e.preventDefault(); setSurvol(true); }}
       onDragLeave={() => setSurvol(false)}
-      onDrop={(e) => { e.preventDefault(); setSurvol(false); onFile(e.dataTransfer.files[0]); }}
+      onDrop={(e) => { e.preventDefault(); e.stopPropagation(); setSurvol(false); recevoir(e.dataTransfer.files); }}
     >
       <input
         ref={ref}
         type="file"
         accept={accept}
+        multiple={multiple}
         hidden
         onClick={(e) => e.stopPropagation()}
         onChange={(e) => {
-          onFile(e.target.files[0]);
+          recevoir(e.target.files);
           e.target.value = ""; // permet de redéposer le même fichier
         }}
       />

@@ -11,6 +11,8 @@ export default defineConfig({
       "/api": "http://localhost:8000",
     },
   },
+  // Nécessaire pour charger une bibliothèque à la demande dans un worker.
+  worker: { format: "es" },
   build: {
     outDir: "dist",
   },

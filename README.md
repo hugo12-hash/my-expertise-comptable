@@ -5,6 +5,7 @@ prêt à l'emploi. Les fichiers sont traités en mémoire et ne sont jamais enre
 
 | Module | Entrée | Résultat |
 |---|---|---|
+| Outils PDF | PDF | Fusionner, découper, extraire, organiser, entièrement dans le navigateur |
 | Relevés bancaires | PDF natif ou scanné | Excel comptable (contreparties 512 / 471) |
 | Points en suspens | Export grand livre ACD | Liste des justificatifs manquants, checklist client |
 | Email fiscal | Déclaration PDF | Message client selon le solde |
@@ -23,6 +24,7 @@ frontend/src/
   main.jsx         routeur et accès par mot de passe
   screens/         un écran par module
   components/      éléments partagés (cadre, dépôt de fichier, boutons)
+  lib/pdf/         lecture, aperçu et fabrication des PDF
   lib/             appels à l'API, thème, liste des modules, calculs TVA
 ```
 

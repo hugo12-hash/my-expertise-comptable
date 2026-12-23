@@ -35,6 +35,18 @@ CSV du grand livre, séparateur `;`, encodage latin-1, lu par `modules/export_ac
 
 Comptes `F...` = fournisseurs, `C...` = clients.
 
+## Outils PDF
+
+- Un module, quatre sous-modules : `/pdf/fusionner`, `/pdf/decouper`, `/pdf/extraire`, `/pdf/organiser`
+  (`frontend/src/screens/pdf/`). Les fichiers ouverts et le travail de chaque onglet sont gardés d'un onglet à l'autre.
+- **Tout se passe dans le navigateur** : aucun PDF n'est envoyé au serveur. Ne pas ajouter de route pour cela.
+- Aperçus : `pdfjs-dist`. Ses ressources sont copiées dans `public/pdfjs` par `scripts/copier-pdfjs.mjs` avant chaque build.
+- Fabrication : `qpdf` (WebAssembly) dans `lib/pdf/atelier.worker.js`. Les pages sont copiées telles quelles, sans perte
+  de qualité. Une instance neuve par fichier créé : qpdf plante si on le relance.
+- PDF abîmé : réparé par `pdf-lib`, puis nouvel essai. PDF protégé : mot de passe demandé, le résultat n'est plus protégé.
+- Le dépôt `my-pdf` vient de BentoPDF, sous licence **AGPL** : ne pas en copier de code ici, l'application entière
+  devrait alors être publiée sous cette licence. Les bibliothèques utilisées ici sont sous licences MIT, ISC et Apache.
+
 ## TVA clients
 
 - Le taux vient des lignes 70x / 44571 de même journal, date et pièce que la facture.

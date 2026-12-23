@@ -11,3 +11,5 @@ hf_token.txt
 *.csv
 *.xlsx
 *.pdf
+# Copié depuis pdfjs-dist par scripts/copier-pdfjs.mjs
+frontend/public/pdfjs/

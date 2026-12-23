@@ -83,14 +83,7 @@
 .tous h2 { font: 700 clamp(34px, 4.4vw, 56px)/1.02 var(--titre); letter-spacing: -0.02em; }
 .tous h2 em { color: var(--vert); font-style: normal; }
 .grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-top: 60px; padding: 1px; background: var(--trait); }
-.case { position: relative; display: flex; flex-direction: column; min-height: 350px; padding: 26px; background: var(--bg); transition: background 0.2s; }
-.case::after { content: ""; position: absolute; inset: auto 0 0; height: 5px; background: var(--vert); transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--courbe); }
-a.case:hover, a.case:focus-visible { background: var(--surface); }
-a.case:hover::after, a.case:focus-visible::after { transform: scaleX(1); }
-.case__visuel { display: grid; flex: 1; place-items: center; padding-bottom: 20px; }
-.case h3 { font: 600 20px/1.25 var(--titre); }
-.case p { color: var(--texte2); font-size: 14.5px; }
-.case h3 + p { margin-top: 6px; }
+.grille .case { min-height: 350px; }
 .case--sombre { justify-content: flex-end; background: var(--encre); }
 .case--sombre p { color: #b9b9b9; }
 .case--sombre .case__phrase { margin-bottom: 12px; color: #fff; font: 700 32px/1.05 var(--titre); letter-spacing: -0.02em; }
@@ -111,6 +104,10 @@ a.case:hover::after, a.case:focus-visible::after { transform: scaleX(1); }
 .mini--cas p:nth-child(2) { margin-left: 50px; }
 .case .mini--cas p:nth-child(2) { background: var(--vert); }
 .mini--cas p:nth-child(3) { margin-left: 18px; }
+.mini--pdf { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.mini--pdf i { width: 50px; height: 70px; border-top: 5px solid var(--vert); background: var(--surface); box-shadow: var(--ombre); }
+.mini--pdf b { height: 90px; margin: 0 4px; border-left: 2px dashed var(--encre); }
+.mini--pdf b + i { border-color: #b678f5; }
 
 /* Écrans moyens : les cartes passent sous le titre */
 @media (max-width: 1240px) {
@@ -131,6 +128,6 @@ a.case:hover::after, a.case:focus-visible::after { transform: scaleX(1); }
   .points__tete ul { display: none; }
   .tous { padding: 70px 20px; }
   .grille { grid-template-columns: 1fr; margin-top: 36px; }
-  .case { min-height: 0; }
+  .grille .case { min-height: 0; }
   .case__visuel { padding: 22px 0 34px; }
 }
